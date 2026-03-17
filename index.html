@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SJS Batch 2001 Homecoming 2026 Interactive Dashboard</title>
+  <style>
+    :root {
+      --bg: #efe4cd;
+      --bg-deep: #dcc49b;
+      --surface: rgba(255, 250, 241, 0.86);
+      --surface-strong: rgba(255, 253, 247, 0.94);
+      --ink: #173037;
+      --ink-soft: #51656b;
+      --line: rgba(23, 48, 55, 0.12);
+      --gold-1: #f8da7b;
+      --gold-2: #d2aa47;
+      --gold-3: #8e6721;
+      --teal: #23515b;
+      --rust: #9e5424;
+      --mint: #dcebe0;
+      --rose: #f2dfd7;
+      --sky: #d9ecf0;
+      --shadow: 0 22px 46px rgba(23, 48, 55, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(248, 218, 123, 0.35), transparent 22%),
+        radial-gradient(circle at top right, rgba(35, 81, 91, 0.15), transparent 20%),
+        linear-gradient(180deg, #f4ead8 0%, #ead8b7 100%);
+    }
+
+    .wrap {
+      width: min(1280px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 20px 0 44px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 30px;
+      padding: 28px;
+      background:
+        linear-gradient(145deg, rgba(20, 35, 39, 0.98), rgba(40, 72, 69, 0.92)),
+        linear-gradient(145deg, rgba(248, 218, 123, 0.08), transparent);
+      box-shadow: var(--shadow);
+      color: #fff8ea;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248, 218, 123, 0.23), transparent 70%);
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 248, 234, 0.1);
+      border: 1px solid rgba(255, 248, 234, 0.12);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+    }
+
+    h1 {
+      margin-top: 14px;
+      font-size: clamp(2.4rem, 5vw, 4.4rem);
+      line-height: 0.94;
+      max-width: 760px;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      margin-bottom: 10px;
+    }
+
+    h3 {
+      font-size: 1.05rem;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .hero-copy p {
+      max-width: 820px;
+      margin-top: 14px;
+      color: rgba(255, 248, 234, 0.88);
+      font-size: 1.03rem;
+    }
+
+    .hero-stats,
+    .overview-grid,
+    .timeline-grid,
+    .minutes-grid,
+    .fund-grid,
+    .decision-grid,
+    .workstream-grid,
+    .kpi-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .hero-stats {
+      margin-top: 24px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+
+    .hero-card,
+    .panel,
+    .phase-card,
+    .minute-card,
+    .fund-card,
+    .decision-card,
+    .work-card,
+    .kpi {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.56);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 14px 16px;
+      color: #fff8ea;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 248, 234, 0.12);
+      box-shadow: none;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.74rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      font-weight: 700;
+    }
+
+    .panel {
+      margin-top: 18px;
+      padding: 22px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 10;
+      margin-top: 18px;
+      padding: 10px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 250, 241, 0.76);
+      border: 1px solid rgba(23, 48, 55, 0.08);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      box-shadow: 0 10px 22px rgba(23, 48, 55, 0.08);
+    }
+
+    .tab-btn,
+    .filter-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink-soft);
+      transition: 180ms ease;
+    }
+
+    .tab-btn:hover,
+    .filter-btn:hover,
+    .tab-btn:focus-visible,
+    .filter-btn:focus-visible {
+      background: rgba(23, 48, 55, 0.06);
+      outline: none;
+    }
+
+    .tab-btn.is-active,
+    .filter-btn.is-active {
+      color: #fffaf1;
+      background: linear-gradient(135deg, var(--teal), #356973);
+      box-shadow: 0 10px 20px rgba(35, 81, 91, 0.28);
+    }
+
+    .timeline-filter {
+      border-radius: 999px;
+      padding: 10px 18px;
+      font: inherit;
+      cursor: pointer;
+      background: transparent;
+      color: var(--ink-soft);
+      transition: 180ms ease;
+      border: 1px solid rgba(35, 81, 91, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.is-active {
+      display: block;
+      animation: fadeIn 220ms ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .overview-grid {
+      grid-template-columns: 1.2fr 0.95fr;
+      align-items: start;
+    }
+
+    .callout {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-left: 4px solid var(--gold-2);
+      background: rgba(248, 218, 123, 0.16);
+      border-radius: 14px;
+      color: var(--ink-soft);
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .stat {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 16px;
+      background: var(--surface-strong);
+    }
+
+    .stat strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .stat span {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .timeline-grid {
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+    }
+
+    .phase-card,
+    .minute-card,
+    .fund-card,
+    .decision-card,
+    .work-card,
+    .kpi {
+      padding: 18px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .tag.sky { background: var(--sky); color: #215d68; }
+    .tag.mint { background: var(--mint); color: #27553a; }
+    .tag.rose { background: var(--rose); color: #7b4021; }
+    .tag.gold { background: rgba(248, 218, 123, 0.3); color: var(--gold-3); }
+
+    ul {
+      margin: 12px 0 0;
+      padding-left: 18px;
+      line-height: 1.55;
+    }
+
+    li + li {
+      margin-top: 7px;
+    }
+
+    .minutes-grid {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    details.minute-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .minute-body {
+      padding: 0 18px 18px;
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.36);
+    }
+
+    .minute-pill {
+      font-size: 0.73rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(23, 48, 55, 0.06);
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .fund-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 14px 0 18px;
+    }
+
+    .fund-grid {
+      grid-template-columns: repeat(auto-fit, minmax(255px, 1fr));
+    }
+
+    .fund-card[data-hidden="true"] {
+      display: none;
+    }
+
+    .timeline-chart.gantt-board {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(23, 48, 55, 0.14);
+    }
+
+    .gantt-header {
+      display: grid;
+      grid-template-columns: minmax(200px, 1fr) repeat(12, minmax(40px, 1fr));
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      gap: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(23, 48, 55, 0.08);
+    }
+
+    .gantt-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(12, minmax(30px, 1fr));
+      align-items: center;
+      gap: 6px;
+      padding: 8px 0;
+      border-bottom: 1px dotted rgba(23, 48, 55, 0.12);
+    }
+
+    .gantt-row[data-hidden="true"] {
+      display: none;
+    }
+
+    .gantt-row:last-child {
+      border-bottom: none;
+    }
+
+    .gantt-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gantt-label.critical {
+      background: linear-gradient(135deg, #3dc2f1, #1c7ab4);
+    }
+
+    .gantt-label.support {
+      background: linear-gradient(135deg, #cca0d4, #6c4ab3);
+    }
+
+    .gantt-bar {
+      grid-column: span 5;
+      height: 30px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 0.8rem;
+      color: #fff;
+      position: relative;
+    }
+
+    .gantt-bar.critical {
+      background: linear-gradient(135deg, #f68b4a, #c74a28);
+    }
+
+    .gantt-bar.support {
+      background: linear-gradient(135deg, #70c3e1, #2f7aa3);
+    }
+
+    .gantt-bar::after {
+      content: '';
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      position: absolute;
+      right: 10px;
+    }
+
+    .timeline-chart {
+      display: grid;
+      gap: 12px;
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.64);
+      border: 1px solid rgba(23, 48, 55, 0.12);
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) repeat(12, minmax(32px, 1fr));
+      align-items: center;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px dotted rgba(23, 48, 55, 0.12);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .timeline-label {
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      color: #fff;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .timeline-bar {
+      grid-column: span 5;
+      height: 28px;
+      background: rgba(23, 48, 55, 0.08);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 0.8rem;
+      position: relative;
+    }
+
+    .timeline-bar span {
+      z-index: 1;
+    }
+
+    .timeline-bar::after {
+      content: "";
+      position: absolute;
+      right: 12px;
+      width: 10px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 50%;
+    }
+
+    .timeline-months {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 6px;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+
+    .phase-card[data-hidden="true"] {
+      display: none;
+    }
+
+    .fund-score {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .score {
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      background: rgba(23, 48, 55, 0.07);
+      color: var(--ink-soft);
+    }
+
+    .decision-grid,
+    .workstream-grid,
+    .kpi-grid {
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    }
+
+    .footnote {
+      margin-top: 14px;
+      color: var(--ink-soft);
+      font-size: 0.92rem;
+    }
+
+    .small {
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid,
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">Approval Draft · Interactive Planning Board · March 12, 2026</div>
+          <h1>SJS Batch 2001 Homecoming 2026 Dashboard</h1>
+          <p>
+            This rebuild is based on your NotebookLM meeting minutes and playbook files. It restarts Homecoming planning after the Chinese New Year pause, folds in the broader March 10, 2026 school-development context, and turns the dashboard into an interactive approval board instead of a plain-text report.
+          </p>
+          <div class="hero-stats">
+            <div class="hero-card">
+              <span class="label">Notebook</span>
+              SJS Batch 2001
+            </div>
+            <div class="hero-card">
+              <span class="label">Minutes Consolidated</span>
+              5 unique minute sources
+            </div>
+            <div class="hero-card">
+              <span class="label">Fundraiser Ideas Captured</span>
+              18+ suggestions
+            </div>
+            <div class="hero-card">
+              <span class="label">Primary Goal</span>
+              Whole-body approval to restart
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="toolbar" aria-label="Dashboard sections">
+      <button class="tab-btn is-active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="timeline">Timeline</button>
+      <button class="tab-btn" data-tab="planning-overview">Homecoming Plan</button>
+      <button class="tab-btn" data-tab="minutes">Meeting Minutes</button>
+      <button class="tab-btn" data-tab="fundraising">Fundraising Options</button>
+      <button class="tab-btn" data-tab="decisions">Approval Deck</button>
+    </nav>
+
+    <main>
+      <section id="overview" class="tab-panel is-active">
+        <div class="panel">
+          <div class="overview-grid">
+            <div>
+              <h2>Executive Overview</h2>
+              <p>
+                The batch already built a serious planning foundation: a playbook, committee structure, event concept, reporting system,
+                technical requirements, and multiple fundraising ideas. What did not happen was sustained execution. The practical move now
+                is to reset from March 2026, approve a realistic scope, and phase work from governance and cash generation through production and post-event reporting.
+              </p>
+              <div class="stat-grid">
+                <div class="stat">
+                  <strong>Status</strong>
+                  <span>Paused Then Reset</span>
+                  Homecoming planning slowed while the batch focused on the Chinese New Year activity.
+                </div>
+                <div class="stat">
+                  <strong>Core Need</strong>
+                  <span>Re-Alignment</span>
+                  Confirm who is active, what is approved, and which ideas are still realistic.
+                </div>
+                <div class="stat">
+                  <strong>Main Risk</strong>
+                  <span>Too Many Ideas</span>
+                  The minutes contain many good concepts, but they need one final fundraising path and a clean workflow.
+                </div>
+                <div class="stat">
+                  <strong>Strategic Issue</strong>
+                  <span>Dual Messaging</span>
+                  Homecoming fundraising must not conflict with the new school-building campaign.
+                </div>
+              </div>
+              <div class="callout">
+                Recommended approval approach: approve the restart structure, timeline, and fundraising decision process now. Then approve the final fundraiser package only after one follow-up meeting with owner assignments, cost estimates, and manpower confirmation.
+              </div>
+            </div>
+            <div>
+              <h2>What The Sources Already Established</h2>
+              <ul>
+                <li>Theme direction: <strong>DOS MIL UNO — The Future We Built</strong>.</li>
+                <li>Leadership and committee system across programs, logistics, creatives, AI, finance, sponsorship, documentation, and CSR.</li>
+                <li>Technical ambition: Kahoot interactivity, strong internet, LED wall, rehearsals, AVPs, sponsor visibility, and documentation discipline.</li>
+                <li>Fundraising ideas across sponsorships, tickets, lion dance, run-for-a-cause, derby, merchandise, raffle, seminar, food, and solicitation models.</li>
+                <li>Post-event expectations already defined in the playbook: liquidation, sponsor fulfillment, media uploads, and transparency reporting.</li>
+              </ul>
+              <div class="callout">
+                One core-team minutes file says <strong>December 6, 2026</strong>, but its internal references point to <strong>January 10, 2026</strong> as the next officers meeting, so it was interpreted as a December 2025 planning document.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Planning Reset Summary</h2>
+          <div class="workstream-grid">
+            <div class="work-card">
+              <div class="tag sky">Governance First</div>
+              <h3>Reactivate the playbook</h3>
+              <p class="small">Restore meeting cadence, reporting rules, finance controls, and approval thresholds before restarting visible execution.</p>
+            </div>
+            <div class="work-card">
+              <div class="tag mint">Revenue Discipline</div>
+              <h3>Choose fewer fundraisers</h3>
+              <p class="small">Use one primary revenue driver and one low-risk support activity instead of attempting too many parallel concepts.</p>
+            </div>
+            <div class="work-card">
+              <div class="tag gold">Message Control</div>
+              <h3>Separate Homecoming and school-building asks</h3>
+              <p class="small">Both efforts can coexist, but sponsor messaging and donor pathways must be clearly defined.</p>
+            </div>
+            <div class="work-card">
+              <div class="tag rose">Approval Focus</div>
+              <h3>Build for the whole body</h3>
+              <p class="small">This version is aimed at decision-making, not just project enthusiasm. It is designed to help the batch approve, reject, or sequence ideas.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="timeline" class="tab-panel">
+        <div class="panel">
+          <h2>March 2026 to Post-Event Roadmap</h2>
+          <p class="small">This is the restart timeline, adapted from the original playbook calendar and adjusted for the current March 2026 reset.</p>
+          <div class="timeline-grid" style="margin-top: 16px;">
+            <div class="phase-card">
+              <div class="tag sky">March</div>
+              <h3>Reset and Ratification</h3>
+              <ul>
+                <li>Reconfirm officers, committee heads, and active volunteers.</li>
+                <li>Present the restart structure for whole-body approval.</li>
+                <li>Decide the intended destination of net proceeds.</li>
+                <li>Reopen Drive, templates, weekly reports, and finance ledgers.</li>
+                <li>Shortlist the final fundraising package for costing.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag mint">April</div>
+              <h3>Decision and Lock-In</h3>
+              <ul>
+                <li>Approve one primary fundraiser and one secondary support activity.</li>
+                <li>Set venue shortlist, ticket assumptions, and attendance target.</li>
+                <li>Finalize sponsor deck v1 and outreach list.</li>
+                <li>Assign one point person per batch and key workstream.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag gold">May</div>
+              <h3>Revenue Launch</h3>
+              <ul>
+                <li>Start sponsor outreach wave 1.</li>
+                <li>Launch merchandise design and pre-order system if approved.</li>
+                <li>Draft program flow v1 and event narrative.</li>
+                <li>Begin venue negotiation and date protection.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag rose">June</div>
+              <h3>Operations Build-Up</h3>
+              <ul>
+                <li>Lock venue and major suppliers if viable.</li>
+                <li>Complete program flow v2 and recognition framework.</li>
+                <li>Start AVP planning and memorabilia collection.</li>
+                <li>Align donor messaging with the school-building campaign.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag sky">July</div>
+              <h3>Sales and Production</h3>
+              <ul>
+                <li>Open formal ticketing and accountability tracking.</li>
+                <li>Push sponsorship wave 2 and fulfillment mapping.</li>
+                <li>Recruit documentation, registration, and volunteer teams.</li>
+                <li>Build the risk register for budget and logistics.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag mint">August</div>
+              <h3>Creative and Technical Freeze</h3>
+              <ul>
+                <li>Freeze poster sets, AVPs, LED backgrounds, and sponsor wall design.</li>
+                <li>Confirm permits, convoy needs, and transport if lion dance remains part of the plan.</li>
+                <li>Audit all collections and commitments.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag gold">September</div>
+              <h3>Rehearsals and Systems Test</h3>
+              <ul>
+                <li>Run dry, tech, and dress rehearsals.</li>
+                <li>Finalize scripts, stage layout, and on-site command structure.</li>
+                <li>Brief volunteers and documentation teams.</li>
+              </ul>
+            </div>
+            <div class="phase-card">
+              <div class="tag rose">October and After</div>
+              <h3>Execution and Closeout</h3>
+              <ul>
+                <li>Execute the event with real-time finance and logistics control.</li>
+                <li>Upload RAW media within 48 hours and edited sets within the playbook deadlines.</li>
+                <li>Release thank-you posts, liquidation, sponsor fulfillment, and transparency reporting.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="planning-overview">
+        <div class="panel">
+          <h2>Alumni Homecoming Planning Overview</h2>
+          <p class="small">Each period below expands to show the committees owning those tasks so the whole body can see who is accountable; the entire plan must be locked by the first week of September so execution week is focused and the alumni homecoming run isn’t exhausting.</p>
+          <div class="minutes-grid" style="margin-top: 16px;">
+            <details class="minute-card" open>
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag sky">March Reset</div>
+                    <h3>Week 1</h3>
+                  </div>
+                  <span class="minute-pill">Governance ride-along</span>
+                </div>
+                <p class="small">Decide event format, confirm officers, and unlock the playbook again.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Executive / Secretariat</strong>: reconfirm officers, update attendance, re-issue reporting templates.</li>
+                  <li><strong>Finance</strong>: reopen ledgers, agree approval thresholds, and document cash controls.</li>
+                  <li><strong>Programs</strong>: test format choices (gala/festival/hybrid) with key speakers.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag mint">March</div>
+                    <h3>Weeks 2–3</h3>
+                  </div>
+                  <span class="minute-pill">Fundraising & messaging</span>
+                </div>
+                <p class="small">Document options, align messaging, and build the first sponsor/ticket study.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Sponsorship / Batch Coordination</strong>: finalize sponsor deck, pricing, and ask list.</li>
+                  <li><strong>Finance</strong>: model ticket tiers, support logistics for Lion Dance and run-for-a-cause.</li>
+                  <li><strong>Programs & Logistics</strong>: outline program flow v1, parade the lion dance convoy plan, and start the permit list.</li>
+                  <li><strong>Creatives</strong>: set tone for homecoming vs school-building messaging and draft initial AVP ideas.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag gold">April</div>
+                    <h3>Venue + Revenue Launch</h3>
+                  </div>
+                  <span class="minute-pill">Execution starts</span>
+                </div>
+                <p class="small">Secure venue shortlist, start outreach, and push merchandise.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Logistics</strong>: lock venue shortlist, inspect power/backstage needs, pre-qualify AV vendor, and start permit applications.</li>
+                  <li><strong>Sponsorship</strong>: wave 1 outreach, benefits, and signage mockups.</li>
+                  <li><strong>Creatives / AI</strong>: merchandise prototypes, poster series drafts, pre-order flow.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag rose">May–June</div>
+                    <h3>Operations Build-Up</h3>
+                  </div>
+                  <span class="minute-pill">Production pulse</span>
+                </div>
+                <p class="small">Write AVP scripts, finalize suppliers, and secure permits.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Programs & Logistics</strong>: technical rider, rehearsals, safety/emergency scripts, vendor payments, and emergency medical coverage plan.</li>
+                  <li><strong>Finance</strong>: weekly fundraising tracking, adjust ask mixes.</li>
+                  <li><strong>Creatives</strong>: AVP + LED background production, sponsor loop finalization.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag sky">July–August</div>
+                    <h3>Operations & Sales</h3>
+                  </div>
+                  <span class="minute-pill">Rehearsals + fulfillment</span>
+                </div>
+                <p class="small">Complete rehearsals, ramp sponsor fulfillment, and push remaining sales.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Programs</strong>: run rehearsals, finalize run sheet, coordinate talent, and lock volunteer shift rosters.</li>
+                  <li><strong>Sponsorship / Batch</strong>: collect logo files, produce thank-you packs.</li>
+                  <li><strong>Logistics</strong>: rehearse emergency response, finalize volunteer deployment, confirm production timeline, and audit transportation.</li>
+                  <li><strong>Creatives / Secretariat</strong>: finalize documentation plan, photo/video log.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag mint">September–October</div>
+                    <h3>Execution & Closeout</h3>
+                  </div>
+                  <span class="minute-pill">Event launch</span>
+                </div>
+                <p class="small">Run the event, log finance, and deliver post-event reports.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li><strong>Programs & Logistics</strong>: manage event-day command, emergency protocols, documentation deployment, and on-site stage management.</li>
+                  <li><strong>Logistics</strong>: monitor on-site staff, vendor accuracy, transport of assets, and clean-up crew.</li>
+                  <li><strong>Finance / Secretariat</strong>: collect cash, log tickets, finalize liquidation reports.</li>
+                  <li><strong>Creatives / Documentation</strong>: upload RAW media (48h), produce edited sets (7–10d), release sponsor highlights.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+          <div class="callout">
+            Logistics blind spots: permit timelines, Lion Dance convoy coordination, securing reliable bandwidth for interactive segments, emergency medical coverage, vendor payment windows, and post-event breakdown. Include a weekly logistics pulse in every status meeting so these areas are flagged early.
+          </div>
+        </div>
+      </section>
+
+      <section id="minutes" class="tab-panel">
+        <div class="panel">
+          <h2>Meeting Minutes Consolidation</h2>
+          <p class="small">All unique minute-related sources in the notebook are represented below. Duplicate notebook entries for the same file were merged to avoid repetition.</p>
+          <div class="minutes-grid" style="margin-top: 16px;">
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag mint">Nov 29, 2025</div>
+                    <h3>SJS Batch 2001 Nov 29 Meeting</h3>
+                  </div>
+                  <span class="minute-pill">Committee build</span>
+                </div>
+                <p class="small">Committee assignments, identity work, legacy ideas, and several income-generating concepts.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li>Defined committee areas across executive core, finance, lion dance, sponsorship, events, marketing, logistics, creatives, outreach, and documentation.</li>
+                  <li>Top priorities: lion dance fundraising, program event planning, and CSR or legacy engagement.</li>
+                  <li>Fundraising ideas added here: intrams food fair, empowerment legacy activities with participation fees, solicitation letters, AI seminar, merchandise selling, and branded goods.</li>
+                  <li>Merchandise examples listed: keychains, mini lion plushies, T-shirts, jackets, and umbrellas.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag gold">Dec 2025 Core Team</div>
+                    <h3>Executive Core Team Meeting Minutes</h3>
+                  </div>
+                  <span class="minute-pill">Playbook formalized</span>
+                </div>
+                <p class="small">The project became more structured: clearer workflows, programs, sponsorship, finance, and remittance rules.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li>Program ideas included Kahoot, game show, and a low-maintenance guest setup.</li>
+                  <li>Revenue assumptions included sponsorships, merchandise, AI seminar, food income, and possibly turning homecoming proceeds into a fundraiser itself.</li>
+                  <li>Financial options discussed: sponsorship letters, 50-50 scheme, fixed amount at PHP 300,000, and trust-fund or beneficiary routing.</li>
+                  <li>Operational concerns: lion dance continuity, permits, transport, BOT approval, and finance remittance protocol.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="minute-card" open>
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag rose">Feb 24, 2026</div>
+                    <h3>Minutes of the Meeting</h3>
+                  </div>
+                  <span class="minute-pill">Gap and execution pressure</span>
+                </div>
+                <p class="small">Focused on the PHP 1.5M target, internet risk, merchandise pre-orders, and the derby or run-for-a-cause concept.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li>Collection status was already <strong>PHP 480,000+</strong> with an estimated <strong>PHP 1.02M gap</strong>.</li>
+                  <li>The group agreed to reconvene in March to formalize logistics, fundraising, and merchandise decisions.</li>
+                  <li>The proposed major fundraising event was described as a derby or run-for-a-cause from Bato to Naga City with permits, convoy, and ambulance support.</li>
+                  <li>Also tracked: Platinum sponsorship proposals at PHP 30,000, ceremonial check planning for a PHP 300,000 donation, and bandwidth decisions for Kahoot.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag sky">Feb 28, 2026</div>
+                    <h3>Official Minutes of Meeting</h3>
+                  </div>
+                  <span class="minute-pill">Funding baseline</span>
+                </div>
+                <p class="small">Initial funding model, ticket tiers, and a wide menu of proposed fundraising events.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li>Projected fund mix reached around <strong>PHP 1.38M</strong> through tickets, lion dance, sponsorships, run-for-a-cause, and Golden Jubilarian support.</li>
+                  <li>Ticket tiers proposed: <strong>Early Bird 1000</strong>, <strong>Mid 1150</strong>, and <strong>October 1300</strong>.</li>
+                  <li>Fundraising ideas raised: AI seminar, dinner for a cause, carnival, Red Bull-backed event, bangkarera, bidding activity, raffle with a cause.</li>
+                  <li>Also surfaced: uniform preparation and Batch 1976 relationship building.</li>
+                </ul>
+              </div>
+            </details>
+
+            <details class="minute-card">
+              <summary>
+                <div class="summary-head">
+                  <div>
+                    <div class="tag sky">Mar 10, 2026</div>
+                    <h3>GOSJS Alumni Officers Meeting</h3>
+                  </div>
+                  <span class="minute-pill">School-building context</span>
+                </div>
+                <p class="small">Not a homecoming-only meeting, but it changes the donor and sponsor environment around your current planning.</p>
+              </summary>
+              <div class="minute-body">
+                <ul>
+                  <li>The officers discussed a four-storey building project for the school with Sister Stephanie Chang.</li>
+                  <li>Fundraising suggestions included donation tiers and even classroom sponsorship naming.</li>
+                  <li>Urgent next steps were BOT consultation, site measurement, cost estimates, and public-facing donor outreach.</li>
+                  <li>This means your homecoming approval plan should clearly state whether its fundraising is separate, linked, or partially shared with the broader alumni campaign.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section id="fundraising" class="tab-panel">
+        <div class="panel">
+          <h2>Fundraising Matrix</h2>
+          <p>
+            Every fundraising suggestion found in the minutes is included here. Use the filters to focus on the type of fundraiser you want the whole body to consider first.
+          </p>
+
+          <div class="fund-controls" aria-label="Fundraising filters">
+            <button class="filter-btn is-active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="quick">Quick to Launch</button>
+            <button class="filter-btn" data-filter="sponsor">Sponsor-Led</button>
+            <button class="filter-btn" data-filter="event">Event-Based</button>
+            <button class="filter-btn" data-filter="legacy">Legacy / Donation</button>
+          </div>
+
+          <div class="fund-grid">
+            <article class="fund-card" data-category="quick sponsor">
+              <div class="tag gold">Recommended Core</div>
+              <h3>Sponsorship Drive</h3>
+              <p class="small">Appears across multiple minutes as the cleanest high-value funding path.</p>
+              <ul>
+                <li>Use sponsor tiers, letters, and fulfillment packages.</li>
+                <li>Possible anchors: Platinum at PHP 30,000, larger fixed asks, sponsor wall, ceremonial recognition.</li>
+              </ul>
+              <div class="fund-score">
+                <span class="score">High upside</span>
+                <span class="score">Needs disciplined follow-up</span>
+              </div>
+            </article>
+
+            <article class="fund-card" data-category="quick">
+              <div class="tag mint">Recommended Core</div>
+              <h3>Merchandise Pre-Order</h3>
+              <p class="small">Already recurring in the minutes and easier to launch with tighter risk control.</p>
+              <ul>
+                <li>Use zero-inventory pre-order policy.</li>
+                <li>Ideas mentioned: keychains, mini lion plushies, shirts, jackets, umbrellas.</li>
+              </ul>
+              <div class="fund-score">
+                <span class="score">Fast brand builder</span>
+                <span class="score">Lower execution risk</span>
+              </div>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag sky">High Visibility</div>
+              <h3>Run for a Cause</h3>
+              <p class="small">One of the earliest major concepts and still one of the clearest event-format fundraisers.</p>
+              <ul>
+                <li>Previously estimated at around PHP 200,000 in one planning model.</li>
+                <li>Needs route, permits, ambulance support, and event marshals.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag rose">Operationally Heavy</div>
+              <h3>Derby Event / Bato to Naga Convoy Concept</h3>
+              <p class="small">Raised in the Feb 24, 2026 minutes as a potentially lucrative event.</p>
+              <ul>
+                <li>Needs inter-municipality permits and logistics discipline.</li>
+                <li>Should only proceed if a dedicated execution team exists.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag sky">Possible Add-On</div>
+              <h3>AI Seminar</h3>
+              <p class="small">Mentioned more than once and aligned with the AI-forward batch identity.</p>
+              <ul>
+                <li>Could also reinforce the homecoming theme.</li>
+                <li>Best used as a support fundraiser, not the only one.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag mint">Community Format</div>
+              <h3>Dinner for a Cause</h3>
+              <p class="small">Raised in the Feb 28, 2026 minutes.</p>
+              <ul>
+                <li>Can be positioned as a beneficiary-linked evening fundraiser.</li>
+                <li>Needs a venue with low fixed cost to stay attractive.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag mint">Community Format</div>
+              <h3>Intrams Food Fair / Food Income</h3>
+              <p class="small">Appears both as a concrete idea and as a broader food-income category.</p>
+              <ul>
+                <li>Best for fast mobilization if volunteers and suppliers are available.</li>
+                <li>Requires tight inventory and cash handling controls.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag rose">High Complexity</div>
+              <h3>Bangkarera / Motored Boat Race</h3>
+              <p class="small">Ambitious, high-visibility idea from the Feb 28, 2026 minutes.</p>
+              <ul>
+                <li>Could be distinctive, but it is a major logistics and safety project.</li>
+                <li>Not ideal unless the batch explicitly wants a flagship external fundraiser.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event sponsor">
+              <div class="tag sky">Promotional Tie-In</div>
+              <h3>Red Bull Sponsored Event</h3>
+              <p class="small">Mentioned as a possible event concept in the early minutes.</p>
+              <ul>
+                <li>Would need a real brand partnership or equivalent sponsor collaboration.</li>
+                <li>Interesting but lower certainty than direct sponsorship asks.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag mint">Flexible Format</div>
+              <h3>Carnival / Fair Concept</h3>
+              <p class="small">Raised as an outside-Naga activity in the early minutes.</p>
+              <ul>
+                <li>Can combine games, booths, and batch visibility.</li>
+                <li>Needs location and operations planning.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag mint">Simple Add-On</div>
+              <h3>Raffle with a Cause</h3>
+              <p class="small">Easy to layer onto a larger program or ticket package.</p>
+              <ul>
+                <li>Good support mechanic for ticketing or donor campaigns.</li>
+                <li>Needs prize sourcing and transparent draw mechanics.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag mint">Simple Add-On</div>
+              <h3>Bidding Activity</h3>
+              <p class="small">Mentioned in the first official planning minutes.</p>
+              <ul>
+                <li>Works best with memorabilia, sponsor gifts, or collector items.</li>
+                <li>Could be integrated into homecoming night itself.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="legacy">
+              <div class="tag gold">Legacy-Linked</div>
+              <h3>Golden Jubilarian / Alumni Donation</h3>
+              <p class="small">Voluntary contribution model already surfaced with Batch 1976 and alumni donors.</p>
+              <ul>
+                <li>May support trust-fund, retired teachers, or beneficiary routes.</li>
+                <li>Best if donation destination is formally declared first.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="legacy sponsor">
+              <div class="tag gold">Alternative Ask</div>
+              <h3>Fixed-Amount Giving</h3>
+              <p class="small">Raised as one of the formal financial options.</p>
+              <ul>
+                <li>Examples in the minutes: PHP 300,000 ceremonial turnover or other fixed asks.</li>
+                <li>Works when tied to a clear donor recognition package.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="legacy sponsor">
+              <div class="tag gold">Alternative Ask</div>
+              <h3>50-50 Scheme / Proceeds Model</h3>
+              <p class="small">Discussed in the core-team minutes as a financial structuring option.</p>
+              <ul>
+                <li>Useful only if the body agrees in advance on how proceeds are split.</li>
+                <li>Needs written rules to avoid disputes later.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="legacy sponsor">
+              <div class="tag gold">School Development Link</div>
+              <h3>Donation Tiers and Classroom Sponsorship</h3>
+              <p class="small">Appears in the Mar 10, 2026 officers meeting for the building project.</p>
+              <ul>
+                <li>Strong for the wider alumni campaign.</li>
+                <li>Should only appear in the homecoming plan if the batch explicitly wants a linked advocacy.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="quick legacy">
+              <div class="tag mint">Program-Linked</div>
+              <h3>Empowerment Legacy Activities</h3>
+              <p class="small">Raised as a legacy-plus-income idea in the Nov 29, 2025 meeting.</p>
+              <ul>
+                <li>Examples: life-skills sessions, leadership training, youth program adaptation.</li>
+                <li>Could collect minimal fees from schools or agencies.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="sponsor legacy">
+              <div class="tag sky">Support Mechanic</div>
+              <h3>Solicitation Letters with Tokens</h3>
+              <p class="small">Mentioned in later planning notes as a batchwide support method.</p>
+              <ul>
+                <li>Useful if paired with sponsor benefits and tracking.</li>
+                <li>Low direct complexity, but needs message discipline.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="event">
+              <div class="tag rose">Existing Revenue Stream</div>
+              <h3>Lion Dance Collections</h3>
+              <p class="small">Already treated in early projections as a serious funding source.</p>
+              <ul>
+                <li>Operationally familiar, but manpower-intensive.</li>
+                <li>Should be scheduled so it does not derail homecoming prep again.</li>
+              </ul>
+            </article>
+
+            <article class="fund-card" data-category="quick event">
+              <div class="tag mint">Core Revenue</div>
+              <h3>Ticket Selling</h3>
+              <p class="small">Already central to the financing model.</p>
+              <ul>
+                <li>Needs a final pricing sheet, accountability per seller, and consistent reporting.</li>
+                <li>Works best once the event format, value, and timing are fully locked.</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="callout">
+            Recommended package for approval right now: <strong>Sponsorship Drive + Merchandise Pre-Order</strong> as the core path, with <strong>Ticket Selling</strong> and <strong>Raffle with a Cause</strong> attached later, once event format and pricing are fixed.
+          </div>
+        </div>
+      </section>
+
+      <section id="decisions" class="tab-panel">
+        <div class="panel">
+          <h2>Approval Questions For The Whole Body</h2>
+          <div class="decision-grid">
+            <div class="decision-card">
+              <div class="tag sky">Governance</div>
+              <h3>Do we reactivate the playbook as the operating system?</h3>
+              <p class="small">This includes reporting, finance thresholds, escalation, approvals, and the Drive structure.</p>
+            </div>
+            <div class="decision-card">
+              <div class="tag mint">Fundraising</div>
+              <h3>Which fundraiser package is approved first?</h3>
+              <p class="small">Choose between broad experimentation or a focused package with fewer but stronger execution paths.</p>
+            </div>
+            <div class="decision-card">
+              <div class="tag gold">Proceeds</div>
+              <h3>Where should net proceeds go?</h3>
+              <p class="small">Event sustainability, trust fund, chosen beneficiary, retired teachers, or a school-building-linked purpose.</p>
+            </div>
+            <div class="decision-card">
+              <div class="tag rose">Format</div>
+              <h3>What event experience are we actually producing?</h3>
+              <p class="small">Formal gala, festival-style, cultural variety show, concert-style, or hybrid.</p>
+            </div>
+            <div class="decision-card">
+              <div class="tag sky">Operations</div>
+              <h3>Who owns each workstream now?</h3>
+              <p class="small">The names in the earlier minutes need reconfirmation because actual availability may have changed.</p>
+            </div>
+            <div class="decision-card">
+              <div class="tag mint">Messaging</div>
+              <h3>How do we separate homecoming asks from school-building asks?</h3>
+              <p class="small">This needs an official statement before sponsor outreach scales up.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Suggested Workstream Owners</h2>
+          <div class="workstream-grid">
+            <div class="work-card">
+              <h3>Executive and Secretariat</h3>
+              <ul>
+                <li>Reconfirm active officers.</li>
+                <li>Run minutes, attendance, approvals, and action-item tracker.</li>
+              </ul>
+            </div>
+            <div class="work-card">
+              <h3>Finance and Remittance</h3>
+              <ul>
+                <li>Single ledger for sponsorships, collections, tickets, and expenses.</li>
+                <li>Weekly cash visibility and monthly summary.</li>
+              </ul>
+            </div>
+            <div class="work-card">
+              <h3>Programs and Production</h3>
+              <ul>
+                <li>Own run sheet, teacher recognition, guests, and rehearsals.</li>
+                <li>Lock the event format before creative overproduction begins.</li>
+              </ul>
+            </div>
+            <div class="work-card">
+              <h3>Creatives, AI, and Documentation</h3>
+              <ul>
+                <li>Own posters, AVPs, sponsor loop, and archive system.</li>
+                <li>Build only after message approval and venue assumptions are stable.</li>
+              </ul>
+            </div>
+            <div class="work-card">
+              <h3>Sponsorship and Batch Coordination</h3>
+              <ul>
+                <li>Assign one point person per batch and sponsor cluster.</li>
+                <li>Prevent duplicate asks and track all follow-ups.</li>
+              </ul>
+            </div>
+            <div class="work-card">
+              <h3>Logistics and Compliance</h3>
+              <ul>
+                <li>Handle venue, permits, transport, safety, and tech setup.</li>
+                <li>Own readiness checklists from July onward.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Initial KPIs</h2>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <div class="tag sky">March KPI</div>
+              100% workstream owner reconfirmation and updated contact list.
+            </div>
+            <div class="kpi">
+              <div class="tag mint">April KPI</div>
+              One approved fundraiser package, one venue shortlist, one sponsor deck.
+            </div>
+            <div class="kpi">
+              <div class="tag gold">June KPI</div>
+              Venue locked, program flow v2 done, and budget assumptions approved.
+            </div>
+            <div class="kpi">
+              <div class="tag rose">August KPI</div>
+              Sponsor benefits, major creatives, and technical supplier list frozen.
+            </div>
+            <div class="kpi">
+              <div class="tag sky">September KPI</div>
+              Rehearsal calendar and full event-day command structure complete.
+            </div>
+            <div class="kpi">
+              <div class="tag gold">Post-Event KPI</div>
+              Liquidation, transparency report, and media archive released on schedule.
+            </div>
+          </div>
+          <p class="footnote">
+            Source basis: notebook summary and playbook files, plus the unique meeting-minute sources dated February 28, 2026, November 29, 2025, December 2025 core planning, February 24, 2026, and March 10, 2026.
+          </p>
+        </div>
+
+      </section>
+    </section>
+  </main>
+  </div>
+
+  <script>
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        tabButtons.forEach((btn) => btn.classList.toggle('is-active', btn === button));
+        tabPanels.forEach((panel) => panel.classList.toggle('is-active', panel.id === target));
+      });
+    });
+
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const fundCards = document.querySelectorAll('.fund-card');
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.filter;
+        filterButtons.forEach((btn) => btn.classList.toggle('is-active', btn === button));
+        fundCards.forEach((card) => {
+          const categories = (card.dataset.category || '').split(' ');
+          const visible = filter === 'all' || categories.includes(filter);
+          card.dataset.hidden = visible ? 'false' : 'true';
+        });
+      });
+    });
+
+  </script>
+</body>
+</html>
